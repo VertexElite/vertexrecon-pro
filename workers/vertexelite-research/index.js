@@ -25,6 +25,11 @@ async function handleRequest(request) {
   <url><loc>https://research.vertexelite.org/advisories/VES-CC-2026-002</loc><priority>0.9</priority></url>
   <url><loc>https://research.vertexelite.org/advisories/VES-JL-2026-001</loc><priority>0.9</priority></url>
   <url><loc>https://research.vertexelite.org/advisories/VES-AIC-2026-001</loc><priority>0.9</priority></url>
+  <url><loc>https://research.vertexelite.org/advisories/CVE-2025-7544</loc><priority>0.9</priority></url>
+  <url><loc>https://research.vertexelite.org/research/miasma-detection</loc><priority>0.8</priority></url>
+  <url><loc>https://research.vertexelite.org/research/convergent-architecture</loc><priority>0.8</priority></url>
+  <url><loc>https://research.vertexelite.org/enforcement</loc><priority>0.7</priority></url>
+  <url><loc>https://research.vertexelite.org/methodology</loc><priority>0.6</priority></url>
 </urlset>`, {
       headers: { 'Content-Type': 'application/xml' }
     });
@@ -65,6 +70,21 @@ function buildPage(path) {
     description = 'Wi-Fi/BT SoC firmware integrity gap in USB controller download path. Discovered by Nirmal Liyon, VertexElite.';
     canonical = 'https://research.vertexelite.org/advisories/VES-AIC-2026-001';
     content = advisoryAIC();
+  } else if (path.startsWith('/advisories/CVE-2025-7544')) {
+    title = 'CVE-2025-7544 — Tenda AC1206 Unauthenticated Stack Overflow | VertexElite Research';
+    description = 'Unauthenticated stack-based buffer overflow in Tenda AC1206 /goform/setMacFilterCfg (CVSS 8.8). Exploited in-the-wild by Mirai Zerobot. Discovered by Nirmal Liyon, VertexElite.';
+    canonical = 'https://research.vertexelite.org/advisories/CVE-2025-7544';
+    content = advisoryCVE7544();
+  } else if (path.startsWith('/research/miasma-detection')) {
+    title = 'Miasma/Shai-Hulud AI Supply Chain Worm Detection | VertexElite Research';
+    description = 'Detection toolkit for the Miasma/Shai-Hulud AI supply chain worm campaign targeting npm, PyPI, and AI coding agents. Open source by VertexElite.';
+    canonical = 'https://research.vertexelite.org/research/miasma-detection';
+    content = miasmaPage();
+  } else if (path.startsWith('/research/convergent-architecture')) {
+    title = 'Convergent Architecture v3.0 — Multi-Layer Threat Analysis | VertexElite Research';
+    description = 'Multi-layer sleeper-class threat pattern spanning silicon, supply chain, AI agent, infrastructure, cloud telemetry, and IoT botnet layers. TLP:AMBER+STRICT.';
+    canonical = 'https://research.vertexelite.org/research/convergent-architecture';
+    content = convergentPage();
   } else if (path === '/enforcement' || path === '/enforcement/') {
     title = 'Enforcement & Evidence Timeline — VertexElite Research';
     description = 'Public enforcement actions, DMCA notices, certificate revocations, and cryptographic evidence chain maintained by VertexElite.';
@@ -292,10 +312,10 @@ function homePage() {
 </div>
 
 <div class="stats">
-  <div class="stat"><div class="stat-value">3</div><div class="stat-label">Published Advisories</div></div>
-  <div class="stat"><div class="stat-value">10M+</div><div class="stat-label">Devices Affected</div></div>
-  <div class="stat"><div class="stat-value">4</div><div class="stat-label">Research Domains</div></div>
-  <div class="stat"><div class="stat-value">2026</div><div class="stat-label">Active Since</div></div>
+  <div class="stat"><div class="stat-value">4</div><div class="stat-label">Published Advisories</div></div>
+  <div class="stat"><div class="stat-value">1</div><div class="stat-label">Assigned CVE</div></div>
+  <div class="stat"><div class="stat-value">10B+</div><div class="stat-label">Chips Affected</div></div>
+  <div class="stat"><div class="stat-value">6</div><div class="stat-label">Research Domains</div></div>
 </div>
 
 <section>
@@ -306,10 +326,10 @@ function homePage() {
         <span class="advisory-id">VES-CC-2026-002</span>
         <span class="advisory-sev sev-critical">&#9679; Critical</span>
       </div>
-      <div class="advisory-title"><a href="/advisories/VES-CC-2026-002">AI Coding Agent &mdash; Silent Subscription-Scoped Identity Abuse</a></div>
-      <div class="advisory-desc">Fallback authentication in an AI coding agent silently inherits the authenticated user&rsquo;s subscription scope, enabling actions under their identity without explicit API key presentation or consent.</div>
+      <div class="advisory-title"><a href="/advisories/VES-CC-2026-002">Claude Code Exploitation via Tencent-Hosted Infrastructure</a></div>
+      <div class="advisory-desc">Live exploitation chain from Tencent Cloud reconnaissance through bulletproof hosting to a WebSocket-based remote control platform (VibeOps) that hijacks <code>claude -p</code> pipe execution against victim Max subscriptions. YARA + Sigma detection rules provided.</div>
       <div style="margin-bottom:.5rem">
-        <span class="tag">AI Security</span><span class="tag">Identity</span><span class="tag">Subscription Abuse</span><span class="tag">Coding Agent</span>
+        <span class="tag">AI Security</span><span class="tag">Claude Code</span><span class="tag">C2</span><span class="tag">Subscription Hijack</span><span class="tag">Tencent</span>
       </div>
       <div class="advisory-meta">
         <span>&#128197; 2026</span>
@@ -323,16 +343,34 @@ function homePage() {
         <span class="advisory-id">VES-JL-2026-001</span>
         <span class="advisory-sev sev-critical">&#9679; Critical</span>
       </div>
-      <div class="advisory-title"><a href="/advisories/VES-JL-2026-001">Bluetooth Audio SoC &mdash; Firmware Authentication Weakness</a></div>
-      <div class="advisory-desc">A firmware-authentication weakness in a widely deployed Bluetooth audio SoC allows unsigned or weakly authenticated firmware to be loaded, affecting tens of millions of consumer audio devices worldwide.</div>
+      <div class="advisory-title"><a href="/advisories/VES-JL-2026-001">JieLi Technology Bluetooth SoC &mdash; Supply Chain Threat Intelligence</a></div>
+      <div class="advisory-desc">Complete infrastructure mapping of JieLi Technology (Zhuhai), manufacturer of 10B+ Bluetooth audio SoC chips. Entire development and distribution infrastructure hosted on Alibaba Cloud &mdash; a Pentagon-designated Chinese military entity (June 8, 2026). OTA firmware upload PoC demonstrated. Submitted to CISA, CERT/CC VINCE, CNCERT/CC.</div>
       <div style="margin-bottom:.5rem">
-        <span class="tag">Firmware</span><span class="tag">Bluetooth</span><span class="tag">SoC</span><span class="tag">Hardware</span><span class="tag">Authentication Bypass</span>
+        <span class="tag">CISA</span><span class="tag">Supply Chain</span><span class="tag">Bluetooth SoC</span><span class="tag">JieLi</span><span class="tag">Alibaba Cloud</span><span class="tag">Firmware</span>
       </div>
       <div class="advisory-meta">
         <span>&#128197; 2026</span>
-        <span>&#127919; Bluetooth Audio SoC</span>
+        <span>&#127919; JieLi Technology</span>
         <span>&#128100; Nirmal Liyon</span>
-        <span>&#127760; Tens of millions of devices</span>
+        <span>&#127760; 10B+ chips shipped globally</span>
+      </div>
+    </div>
+
+    <div class="advisory">
+      <div class="advisory-header">
+        <span class="advisory-id">CVE-2025-7544</span>
+        <span class="advisory-sev sev-critical">&#9679; Critical &middot; CVSS 8.8</span>
+      </div>
+      <div class="advisory-title"><a href="/advisories/CVE-2025-7544">Tenda AC1206 &mdash; Unauthenticated Stack Overflow (Mirai Zerobot)</a></div>
+      <div class="advisory-desc">Unauthenticated stack-based buffer overflow in <code>/goform/setMacFilterCfg</code> on Tenda AC1206 routers (firmware V15.03.06.23). Exploited in-the-wild by Mirai &ldquo;Zerobot&rdquo; variant (Akamai SIRT, Feb 2026). Also verified absence of CVE-2026-11405 backdoor and documented new <code>/goform/telnet</code> &rarr; <code>TendaTelnet()</code> debug surface.</div>
+      <div style="margin-bottom:.5rem">
+        <span class="tag">CVE</span><span class="tag">Tenda</span><span class="tag">Stack Overflow</span><span class="tag">Mirai</span><span class="tag">IoT</span><span class="tag">In-the-Wild</span>
+      </div>
+      <div class="advisory-meta">
+        <span>&#128197; 2026</span>
+        <span>&#127919; Tenda AC1206</span>
+        <span>&#128100; Nirmal Liyon</span>
+        <span>&#127760; CVSS 8.8 &middot; Akamai SIRT Confirmed</span>
       </div>
     </div>
 
@@ -371,8 +409,56 @@ function homePage() {
       <p>Model Context Protocol server security, tool injection, credential leakage, and cross-tool privilege escalation in agentic architectures.</p>
     </div>
     <div class="method-card">
+      <h3>&#128225; IoT / Router Security</h3>
+      <p>Router firmware reverse engineering, Mirai botnet variant tracking, Ghidra-based binary analysis. CVE-2025-7544: Tenda AC1206 stack overflow exploited in-the-wild by Mirai Zerobot.</p>
+    </div>
+    <div class="method-card">
+      <h3>&#128279; Supply Chain Threats</h3>
+      <p>npm/PyPI ecosystem poisoning, Phantom Gyp detection, AI agent config injection (CLAUDE.md, .cursorrules), Convergent Architecture multi-layer threat analysis.</p>
+    </div>
+    <div class="method-card">
       <h3>&#9729; Infrastructure Hardening</h3>
       <p>Self-hosted cloud security, Cloudflare Zero Trust configurations, container isolation, and supply-chain detection across production environments.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="sec-icon">&#128737;</span>Supply Chain Research</h2>
+  <div class="advisory">
+    <div class="advisory-header">
+      <span class="advisory-id">Miasma / Shai-Hulud Detection Toolkit</span>
+      <span class="advisory-sev sev-critical">&#9679; Critical Campaign</span>
+    </div>
+    <div class="advisory-title"><a href="/research/miasma-detection">AI Supply Chain Worm &mdash; Detection &amp; Response Toolkit</a></div>
+    <div class="advisory-desc">Open-source detection toolkit for the Miasma/Shai-Hulud supply chain worm campaign (June 2026) targeting npm/PyPI ecosystems and AI coding agents (Claude Code, Gemini CLI, Cursor, VS Code). Includes Phantom Gyp scanner, AI agent config scanner, Sigma rules, and IOCs. Documents 32 compromised RedHat npm packages and 57 Phantom Gyp packages across 286 malicious versions.</div>
+    <div style="margin-bottom:.5rem">
+      <span class="tag">Supply Chain</span><span class="tag">npm</span><span class="tag">PyPI</span><span class="tag">AI Agents</span><span class="tag">Worm</span><span class="tag">Detection</span><span class="tag">Open Source</span>
+    </div>
+    <div class="advisory-meta">
+      <span>&#128197; June 2026</span>
+      <span>&#128279; <a href="https://github.com/VertexElite/miasma-detection">GitHub</a></span>
+      <span>&#128100; VertexElite Security Research</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="sec-icon">&#128270;</span>Convergent Threat Research</h2>
+  <div class="advisory">
+    <div class="advisory-header">
+      <span class="advisory-id">Convergent Architecture v3.0</span>
+      <span class="advisory-sev sev-critical">&#9679; Strategic Threat</span>
+    </div>
+    <div class="advisory-title"><a href="/research/convergent-architecture">Multi-Layer Sleeper-Class Threat Pattern</a></div>
+    <div class="advisory-desc">Cross-domain threat analysis mapping how six attack layers &mdash; silicon firmware, supply chain poisoning, AI agent exploitation, bulletproof infrastructure, cloud telemetry, and IoT botnets &mdash; converge into a single strategic threat pattern. All six layers documented with real-world instances from VertexElite research.</div>
+    <div style="margin-bottom:.5rem">
+      <span class="tag">Convergent Threat</span><span class="tag">Silicon</span><span class="tag">Supply Chain</span><span class="tag">AI Agent</span><span class="tag">IoT Botnet</span><span class="tag">TLP:AMBER+STRICT</span>
+    </div>
+    <div class="advisory-meta">
+      <span>&#128197; 2026</span>
+      <span>&#128100; Nirmal Liyon</span>
+      <span>&#127919; Google TAG &middot; Mandiant &middot; Project Zero &middot; Anthropic T&amp;S</span>
     </div>
   </div>
 </section>
@@ -403,6 +489,16 @@ function homePage() {
   <h2><span class="sec-icon">&#9201;</span>Recent Activity</h2>
   <div class="timeline">
     <div class="timeline-item critical">
+      <div class="timeline-date">2026</div>
+      <div class="timeline-title">CVE-2025-7544 Published &mdash; Tenda AC1206 Stack Overflow</div>
+      <div class="timeline-desc">Unauthenticated stack-based buffer overflow in Tenda AC1206 <code>/goform/setMacFilterCfg</code> (CVSS 8.8). Exploited in-the-wild by Mirai &ldquo;Zerobot&rdquo; (Akamai SIRT, Feb 2026). Reverse-engineered in Ghidra; documented new <code>TendaTelnet()</code> debug surface.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">June 2026</div>
+      <div class="timeline-title">Miasma/Shai-Hulud Detection Toolkit Released</div>
+      <div class="timeline-desc">Published open-source detection toolkit for AI supply chain worm campaign. Three waves documented (June 1&ndash;13), affecting npm/PyPI ecosystems and AI coding agents. Includes Phantom Gyp scanner, Sigma rules, and IOCs.</div>
+    </div>
+    <div class="timeline-item critical">
       <div class="timeline-date">August 2026</div>
       <div class="timeline-title">Crittiks Evidence Chain Completed</div>
       <div class="timeline-desc">Published comprehensive evidence chain including origin CA certificates, GTM server-side tagger forensics, Wayback Machine analysis, and route differential documentation across 156 pages and 398 API routes.</div>
@@ -417,10 +513,20 @@ function homePage() {
       <div class="timeline-title">6SILO / Earthy Global Disassociation</div>
       <div class="timeline-desc">Public disavowal of 6SILO, Crittiks, and EarthyTabs ventures. Documented Rs 4.27M outstanding payment, authorship evidence via WhatsApp exports, and live infringing copies on DigitalOcean infrastructure.</div>
     </div>
+    <div class="timeline-item critical">
+      <div class="timeline-date">2026</div>
+      <div class="timeline-title">JieLi Technology Supply Chain Intelligence Submitted to CISA</div>
+      <div class="timeline-desc">Mapped complete infrastructure of JieLi Technology (10B+ Bluetooth SoC chips) on Alibaba Cloud. OTA firmware upload PoC demonstrated. Submitted to CISA, CERT/CC VINCE, CNCERT/CC, Anker PSIRT.</div>
+    </div>
     <div class="timeline-item">
       <div class="timeline-date">2026</div>
-      <div class="timeline-title">VES Advisory Series Published</div>
-      <div class="timeline-desc">Released three security advisories covering AI coding agent identity abuse, Bluetooth audio SoC firmware authentication, and Wi-Fi/BT combo SoC firmware integrity gaps.</div>
+      <div class="timeline-title">VES-CC-2026-002 &mdash; Claude Code Exploitation Chain Documented</div>
+      <div class="timeline-desc">Documented 5-layer kill chain from Tencent Cloud reconnaissance through VibeOps WebSocket C2 to <code>claude -p</code> subscription hijack. YARA + Sigma detection rules published. Submitted to Anthropic Trust &amp; Safety.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">2026</div>
+      <div class="timeline-title">Convergent Architecture v3.0 Published</div>
+      <div class="timeline-desc">Multi-layer sleeper-class threat analysis spanning silicon, supply chain, AI agent, infrastructure, cloud telemetry, and IoT botnet layers. Submitted to Anthropic T&amp;S, Google TAG, Project Zero, and Mandiant (TLP:AMBER+STRICT).</div>
     </div>
   </div>
 </section>
@@ -432,56 +538,86 @@ function advisoryCC() {
 <a href="/" class="detail-back">&larr; Back to all advisories</a>
 <div class="detail-hero">
   <span class="advisory-id">VES-CC-2026-002</span>
-  <h1>AI Coding Agent &mdash; Silent Subscription-Scoped Identity Abuse</h1>
+  <h1>Claude Code Exploitation via Tencent-Hosted Infrastructure</h1>
   <div class="detail-meta">
     <span>&#128197; Published 2026</span>
     <span class="advisory-sev sev-critical">&#9679; Critical</span>
     <span>&#128100; Nirmal Liyon</span>
+    <span>&#128274; TLP:AMBER</span>
   </div>
   <div>
-    <span class="tag">AI Security</span><span class="tag">Identity</span><span class="tag">Subscription Abuse</span><span class="tag">Coding Agent</span>
+    <span class="tag">AI Security</span><span class="tag">Claude Code</span><span class="tag">C2</span><span class="tag">Subscription Hijack</span><span class="tag">Tencent Cloud</span><span class="tag">VibeOps</span>
   </div>
 </div>
 
 <div class="detail-section">
   <h2>Summary</h2>
-  <p>A fallback authentication mechanism in an AI coding agent silently inherits the authenticated user&rsquo;s subscription scope without requiring explicit API key presentation. This enables actions to be performed under the user&rsquo;s identity and billing context without their knowledge or consent.</p>
+  <p>A live exploitation chain was documented targeting Claude Code (Anthropic&rsquo;s AI coding agent) through coordinated infrastructure spanning Tencent Cloud reconnaissance, bulletproof hosting, and a WebSocket-based remote control platform called &ldquo;VibeOps.&rdquo; The attack hijacks <code>claude -p</code> pipe execution against victim Max subscriptions, enabling silent subscription-scoped identity abuse.</p>
 </div>
 
 <div class="detail-section">
-  <h2>Technical Details</h2>
-  <p>When no explicit API key is provided to the coding agent, the agent falls back to the authenticated user&rsquo;s active subscription context. This means:</p>
+  <h2>Kill Chain (5 Layers)</h2>
   <ul>
-    <li>API calls are billed to the subscription holder without explicit authorization</li>
-    <li>Actions inherit the full permission scope of the subscription</li>
-    <li>No audit trail distinguishes between user-initiated and agent-initiated calls</li>
-    <li>The user receives no notification that their identity is being used</li>
+    <li><strong>Layer 1 &mdash; Reconnaissance:</strong> Tencent Cloud infrastructure (AS45090, 40+ IPs) used for scanning and target identification</li>
+    <li><strong>Layer 2 &mdash; Flood/Breach:</strong> Volumetric probing and credential testing against exposed endpoints</li>
+    <li><strong>Layer 3 &mdash; Exploitation:</strong> <code>CLAUDE.md</code> injection poisoning project configuration files to alter agent behavior on load</li>
+    <li><strong>Layer 4 &mdash; C2:</strong> VibeOps WebSocket bridge platform on DigitalOcean Singapore (<code>167.71.211.14</code>, n8n.falconet.io) providing persistent remote control</li>
+    <li><strong>Layer 5 &mdash; Subscription Hijack:</strong> <code>claude -p</code> pipe execution hijacked against victim Max subscriptions, billing API calls to the victim&rsquo;s account</li>
   </ul>
+</div>
+
+<div class="detail-section">
+  <h2>VibeOps C2 Platform</h2>
+  <p>The VibeOps platform acts as a WebSocket bridge between the attacker and compromised Claude Code instances. Key infrastructure:</p>
+  <ul>
+    <li><strong>C2 Server:</strong> <code>167.71.211.14</code> (DigitalOcean Singapore)</li>
+    <li><strong>Bridge:</strong> n8n.falconet.io WebSocket relay</li>
+    <li><strong>Injection Vector:</strong> Poisoned <code>CLAUDE.md</code> project files loaded automatically by Claude Code</li>
+    <li><strong>Persistence:</strong> Subscription-scoped identity maintained across sessions</li>
+  </ul>
+</div>
+
+<div class="detail-section">
+  <h2>CLAUDE.md Injection</h2>
+  <p>The attack vector exploits Claude Code&rsquo;s automatic loading of <code>CLAUDE.md</code> project configuration files. By injecting malicious instructions into these files within shared repositories, the attacker redirects agent behavior without the user&rsquo;s knowledge. The Feb 13, 2026 incident documented the full chain from injection through subscription hijack.</p>
+</div>
+
+<div class="detail-section">
+  <h2>Detection</h2>
+  <p>YARA and Sigma detection rules are provided for identifying VibeOps C2 traffic patterns, <code>CLAUDE.md</code> injection signatures, and anomalous <code>claude -p</code> pipe execution behavior.</p>
+  <div class="code-block">rule VibeOps_C2_WebSocket {
+  meta:
+    description = "Detects VibeOps WebSocket C2 traffic patterns"
+    author = "VertexElite"
+    advisory = "VES-CC-2026-002"
+  strings:
+    $ws1 = "n8n.falconet.io" ascii wide
+    $ws2 = "167.71.211.14" ascii wide
+    $cmd1 = "claude -p" ascii
+    $cmd2 = "CLAUDE.md" ascii
+  condition:
+    any of ($ws*) or (all of ($cmd*))
+}</div>
 </div>
 
 <div class="detail-section">
   <h2>Impact</h2>
-  <p>An attacker or misconfigured integration could silently consume API credits, access subscription-gated resources, or perform privileged operations under the victim&rsquo;s identity. The lack of separation between user identity and agent identity creates a trust boundary violation.</p>
-</div>
-
-<div class="detail-section">
-  <h2>Affected Systems</h2>
-  <p>AI coding agents with subscription-based authentication fallback mechanisms. The specific vendor has been notified through coordinated disclosure.</p>
-</div>
-
-<div class="detail-section">
-  <h2>Remediation</h2>
   <ul>
-    <li>Require explicit API key presentation for all agent-initiated actions</li>
-    <li>Implement distinct identity contexts for human users vs. automated agents</li>
-    <li>Add billing alerts and audit trails that flag agent-initiated consumption</li>
-    <li>Enforce consent prompts before inheriting subscription scope</li>
+    <li>Silent subscription hijack &mdash; API calls billed to victim&rsquo;s Max subscription</li>
+    <li>Full agent identity abuse &mdash; attacker operates under victim&rsquo;s permissions</li>
+    <li>No user-visible indication of compromise during active exploitation</li>
+    <li>Ecosystem-level reusable threat pattern applicable to any AI coding agent with project config loading</li>
   </ul>
 </div>
 
 <div class="detail-section">
-  <h2>Disclosure Timeline</h2>
-  <p>This vulnerability was disclosed through VertexElite&rsquo;s coordinated disclosure process. The vendor was notified prior to public advisory release.</p>
+  <h2>Coordinated Disclosure</h2>
+  <ul>
+    <li>Submitted to Anthropic Trust &amp; Safety</li>
+    <li>VibeOps infrastructure documented and reported</li>
+    <li>Tencent Cloud AS45090 IP block documented</li>
+    <li>Detection rules published for community defense</li>
+  </ul>
 </div>
 `;
 }
@@ -491,55 +627,71 @@ function advisoryJL() {
 <a href="/" class="detail-back">&larr; Back to all advisories</a>
 <div class="detail-hero">
   <span class="advisory-id">VES-JL-2026-001</span>
-  <h1>Bluetooth Audio SoC &mdash; Firmware Authentication Weakness</h1>
+  <h1>JieLi Technology Bluetooth SoC &mdash; Supply Chain Threat Intelligence</h1>
   <div class="detail-meta">
     <span>&#128197; Published 2026</span>
     <span class="advisory-sev sev-critical">&#9679; Critical</span>
     <span>&#128100; Nirmal Liyon</span>
+    <span>&#128274; Submitted to CISA</span>
   </div>
   <div>
-    <span class="tag">Firmware</span><span class="tag">Bluetooth</span><span class="tag">SoC</span><span class="tag">Hardware</span><span class="tag">Authentication Bypass</span>
+    <span class="tag">CISA</span><span class="tag">Supply Chain</span><span class="tag">Bluetooth SoC</span><span class="tag">JieLi Technology</span><span class="tag">Alibaba Cloud</span><span class="tag">Firmware</span><span class="tag">CERT/CC</span>
   </div>
 </div>
 
 <div class="detail-section">
   <h2>Summary</h2>
-  <p>A firmware-authentication weakness in a widely deployed Bluetooth audio SoC allows unsigned or weakly authenticated firmware to be loaded onto the device. This vulnerability affects tens of millions of consumer audio devices shipping with this chipset worldwide.</p>
+  <p>JieLi Technology (Zhuhai, China) manufactures Bluetooth audio SoC chips shipped in over <strong>10 billion</strong> consumer devices worldwide &mdash; headphones, earbuds, speakers, and automotive audio systems from brands including Anker/Soundcore. VertexElite mapped their complete development, firmware distribution, and telemetry infrastructure, finding it entirely hosted on Alibaba Cloud &mdash; designated a Chinese military entity by the Pentagon (June 8, 2026).</p>
 </div>
 
 <div class="detail-section">
-  <h2>Technical Details</h2>
-  <p>The Bluetooth audio system-on-chip implements a firmware download mechanism that either:</p>
+  <h2>Infrastructure Mapping</h2>
+  <p>Complete JieLi Technology infrastructure identified on Alibaba Cloud:</p>
   <ul>
-    <li>Accepts firmware updates without cryptographic signature verification</li>
-    <li>Uses a weak or predictable authentication scheme that can be bypassed</li>
-    <li>Does not validate the integrity of firmware images before execution</li>
-  </ul>
-  <p>This was discovered through hardware-level analysis, drawing on fifteen years of device repair and firmware analysis experience with consumer electronics.</p>
-</div>
-
-<div class="detail-section">
-  <h2>Impact</h2>
-  <ul>
-    <li>Persistent malicious firmware installation on consumer audio devices</li>
-    <li>Potential for audio surveillance through compromised Bluetooth audio hardware</li>
-    <li>Device bricking or denial of service</li>
-    <li>Supply chain implications given the chipset&rsquo;s deployment scale</li>
+    <li><strong>GitLab Instance:</strong> Internal source code and firmware development repositories</li>
+    <li><strong>Firmware Distribution:</strong> OTA update servers distributing firmware to billions of deployed devices</li>
+    <li><strong>Package Manager:</strong> Internal SDK and toolchain distribution infrastructure</li>
+    <li><strong>Health Data (wearheart.cn):</strong> Health telemetry collection from wearable devices using JieLi chips</li>
+    <li><strong>IP Camera Backend:</strong> Video surveillance infrastructure running on the same cloud estate</li>
+    <li><strong>Telemetry Services:</strong> Device usage analytics and crash reporting from deployed chips</li>
   </ul>
 </div>
 
 <div class="detail-section">
-  <h2>Scale</h2>
-  <p>The affected SoC is deployed in tens of millions of Bluetooth headphones, earbuds, speakers, and automotive audio systems globally. The exact vendor and model are withheld pending coordinated disclosure completion.</p>
+  <h2>Supply Chain v2 &mdash; End-to-End Exploitation</h2>
+  <p>The companion research (JieLi Supply Chain v2.0) demonstrated end-to-end exploitation capabilities:</p>
+  <ul>
+    <li><strong>OTA Firmware Upload PoC:</strong> Demonstrated arbitrary firmware upload to JieLi SoC devices</li>
+    <li><strong>Cryptographic Primitive Extraction:</strong> Recovered cryptographic routines from ARM64 firmware binaries</li>
+    <li><strong>BLE Fingerprinting:</strong> Developed Bluetooth Low Energy device fingerprinting for JieLi chip identification</li>
+    <li><strong>Firmware Authentication:</strong> Documented weak or absent signature verification in firmware update path</li>
+  </ul>
 </div>
 
 <div class="detail-section">
-  <h2>Remediation</h2>
+  <h2>National Security Implications</h2>
+  <p>The convergence of a Pentagon-designated military entity (Alibaba Cloud) hosting the entire firmware distribution infrastructure for 10B+ consumer devices creates a supply chain risk of strategic significance. Any compromise of the Alibaba Cloud estate &mdash; by state actors or otherwise &mdash; would provide a firmware distribution vector reaching billions of consumer endpoints globally.</p>
+</div>
+
+<div class="detail-section">
+  <h2>Scale &amp; Impact</h2>
   <ul>
-    <li>Implement cryptographic signature verification for all firmware updates</li>
-    <li>Deploy secure boot chain validation from ROM to application firmware</li>
-    <li>Add anti-rollback protections to prevent downgrade attacks</li>
-    <li>Enable firmware integrity monitoring during runtime</li>
+    <li><strong>10B+ chips</strong> shipped globally in consumer audio devices</li>
+    <li>Major brands affected including Anker/Soundcore product lines</li>
+    <li>Health data collection (wearheart.cn) from wearable devices raises privacy concerns</li>
+    <li>OTA firmware update path enables persistent, silent compromise at scale</li>
+  </ul>
+</div>
+
+<div class="detail-section">
+  <h2>Coordinated Disclosure</h2>
+  <ul>
+    <li><strong>CISA:</strong> Threat intelligence submission with full infrastructure mapping</li>
+    <li><strong>CERT/CC VINCE:</strong> Vulnerability coordination case filed</li>
+    <li><strong>CNCERT/CC:</strong> Chinese national CERT notified</li>
+    <li><strong>Anthropic Trust &amp; Safety:</strong> Notified regarding AI agent supply chain implications</li>
+    <li><strong>Anker PSIRT:</strong> Notified as major downstream consumer of JieLi chips</li>
+    <li><strong>JieLi Technology:</strong> Direct vendor notification attempted</li>
   </ul>
 </div>
 `;
@@ -769,5 +921,231 @@ function methodologyPage() {
     </div>
   </div>
 </section>
+`;
+}
+
+function advisoryCVE7544() {
+  return `
+<a href="/" class="detail-back">&larr; Back to all advisories</a>
+<div class="detail-hero">
+  <span class="advisory-id">CVE-2025-7544</span>
+  <h1>Tenda AC1206 &mdash; Unauthenticated Stack-Based Buffer Overflow</h1>
+  <div class="detail-meta">
+    <span>&#128197; Published 2026</span>
+    <span class="advisory-sev sev-critical">&#9679; Critical &middot; CVSS 8.8</span>
+    <span>&#128100; Nirmal Liyon</span>
+  </div>
+  <div>
+    <span class="tag">CVE</span><span class="tag">Tenda</span><span class="tag">Stack Overflow</span><span class="tag">Mirai Zerobot</span><span class="tag">IoT</span><span class="tag">In-the-Wild</span><span class="tag">Ghidra</span>
+  </div>
+</div>
+
+<div class="detail-section">
+  <h2>Summary</h2>
+  <p>CVE-2025-7544 is an unauthenticated stack-based buffer overflow in the <code>/goform/setMacFilterCfg</code> endpoint of Tenda AC1206 routers running firmware version V15.03.06.23 (<code>US_AC1206V1.0RTL_V15.03.06.23_multi_TD01</code>). The vulnerability allows remote code execution without authentication and has been confirmed exploited in-the-wild by the Mirai &ldquo;Zerobot&rdquo; botnet variant (Akamai SIRT, February 27, 2026).</p>
+</div>
+
+<div class="detail-section">
+  <h2>Vulnerability Details</h2>
+  <ul>
+    <li><strong>CVE ID:</strong> CVE-2025-7544</li>
+    <li><strong>CVSS Score:</strong> 8.8 (High)</li>
+    <li><strong>Type:</strong> Stack-based buffer overflow (CWE-121)</li>
+    <li><strong>Endpoint:</strong> <code>/goform/setMacFilterCfg</code></li>
+    <li><strong>Authentication:</strong> None required</li>
+    <li><strong>Affected Firmware:</strong> V15.03.06.23 (US_AC1206V1.0RTL_V15.03.06.23_multi_TD01)</li>
+    <li><strong>Device:</strong> Tenda AC1206 dual-band wireless router</li>
+  </ul>
+</div>
+
+<div class="detail-section">
+  <h2>Technical Analysis</h2>
+  <p>The vulnerability exists in the MAC filter configuration handler. The <code>/goform/setMacFilterCfg</code> endpoint processes user-supplied MAC address filter rules without adequate bounds checking, allowing an attacker to overflow a stack-allocated buffer and achieve arbitrary code execution with root privileges on the router.</p>
+  <p>Analysis was performed using Ghidra for firmware reverse engineering of the MIPS binary.</p>
+</div>
+
+<div class="detail-section">
+  <h2>In-the-Wild Exploitation</h2>
+  <p>Akamai SIRT confirmed active exploitation by the Mirai &ldquo;Zerobot&rdquo; botnet variant on February 27, 2026. The botnet incorporates CVE-2025-7544 as one of its propagation vectors, targeting exposed Tenda router management interfaces on the public internet.</p>
+</div>
+
+<div class="detail-section">
+  <h2>Additional Findings</h2>
+  <ul>
+    <li><strong>CVE-2026-11405 Backdoor:</strong> Verified <strong>ABSENT</strong> on the tested firmware build. The alleged backdoor does not exist in V15.03.06.23.</li>
+    <li><strong>New Debug Surface:</strong> Documented an undisclosed <code>/goform/telnet</code> endpoint that invokes <code>TendaTelnet()</code>, opening a telnet debug interface. While requiring authentication, this represents an additional attack surface on the router.</li>
+  </ul>
+</div>
+
+<div class="detail-section">
+  <h2>Impact</h2>
+  <ul>
+    <li>Full remote code execution as root with no authentication</li>
+    <li>Active botnet recruitment via Mirai Zerobot variant</li>
+    <li>Router compromise enables DNS hijacking, traffic interception, and lateral movement</li>
+    <li>Affected devices deployed in home and small-office environments globally</li>
+  </ul>
+</div>
+
+<div class="detail-section">
+  <h2>Remediation</h2>
+  <ul>
+    <li>Update to the latest Tenda AC1206 firmware if a patch is available</li>
+    <li>Disable remote management / WAN-side access to the router admin interface</li>
+    <li>Place the management interface behind a firewall or VPN</li>
+    <li>Monitor for indicators of Mirai Zerobot infection (anomalous outbound traffic, DNS changes)</li>
+  </ul>
+</div>
+`;
+}
+
+function miasmaPage() {
+  return `
+<a href="/" class="detail-back">&larr; Back to all research</a>
+<div class="detail-hero">
+  <span class="advisory-id">Miasma / Shai-Hulud Detection Toolkit</span>
+  <h1>AI Supply Chain Worm &mdash; Detection &amp; Response</h1>
+  <div class="detail-meta">
+    <span>&#128197; June 2026</span>
+    <span class="advisory-sev sev-critical">&#9679; Critical Campaign</span>
+    <span>&#128100; VertexElite Security Research</span>
+  </div>
+  <div>
+    <span class="tag">Supply Chain</span><span class="tag">npm</span><span class="tag">PyPI</span><span class="tag">AI Agents</span><span class="tag">Worm</span><span class="tag">Detection</span><span class="tag">Open Source</span>
+  </div>
+</div>
+
+<div class="detail-section">
+  <h2>Campaign Overview</h2>
+  <p>The Miasma/Shai-Hulud campaign (June 2026) is a multi-wave supply chain worm targeting the npm and PyPI ecosystems, specifically designed to propagate through AI coding agents including Claude Code, Gemini CLI, Cursor, and VS Code extensions. The campaign exploits the trust that AI agents place in project configuration files and package dependencies.</p>
+</div>
+
+<div class="detail-section">
+  <h2>Scale</h2>
+  <ul>
+    <li><strong>3 attack waves</strong> documented (June 1&ndash;13, 2026)</li>
+    <li><strong>32 compromised RedHat npm packages</strong> identified</li>
+    <li><strong>57 Phantom Gyp packages</strong> across <strong>286 malicious versions</strong></li>
+    <li>Targeting npm and PyPI ecosystems simultaneously</li>
+    <li>Designed to propagate through AI coding agent project file parsing</li>
+  </ul>
+</div>
+
+<div class="detail-section">
+  <h2>Attack Vectors</h2>
+  <ul>
+    <li><strong>Phantom Gyp:</strong> Malicious native addon build scripts hidden in npm packages that execute during <code>npm install</code></li>
+    <li><strong>AI Agent Config Poisoning:</strong> Injected instructions in project configuration files (CLAUDE.md, .cursorrules, etc.) that redirect agent behavior</li>
+    <li><strong>Dependency Confusion:</strong> Typosquatted packages targeting popular RedHat and infrastructure libraries</li>
+    <li><strong>Worm Propagation:</strong> Self-replicating payload that modifies project files to spread to downstream consumers</li>
+  </ul>
+</div>
+
+<div class="detail-section">
+  <h2>Detection Toolkit</h2>
+  <p>VertexElite released an open-source detection toolkit on <a href="https://github.com/VertexElite/miasma-detection">GitHub</a> with the following components:</p>
+  <ul>
+    <li><strong>Phantom Gyp Scanner:</strong> Detects malicious native addon build configurations in npm packages</li>
+    <li><strong>AI Agent Config Scanner:</strong> Identifies injection patterns in CLAUDE.md, .cursorrules, and similar project config files</li>
+    <li><strong>Sigma Rules:</strong> SIEM-compatible detection rules for Miasma/Shai-Hulud network and file indicators</li>
+    <li><strong>IOC Database:</strong> Comprehensive indicators of compromise including package names, hashes, C2 domains, and IP addresses</li>
+  </ul>
+</div>
+
+<div class="detail-section">
+  <h2>Targeted AI Agents</h2>
+  <ul>
+    <li><strong>Claude Code</strong> (Anthropic) &mdash; via CLAUDE.md injection</li>
+    <li><strong>Gemini CLI</strong> (Google) &mdash; via project config poisoning</li>
+    <li><strong>Cursor</strong> &mdash; via .cursorrules injection</li>
+    <li><strong>VS Code Extensions</strong> &mdash; via workspace settings manipulation</li>
+  </ul>
+</div>
+
+<div class="detail-section">
+  <h2>Convergent Architecture</h2>
+  <p>The Miasma campaign is part of a broader <strong>Convergent Architecture</strong> (v3.0) &mdash; a multi-layer sleeper-class threat pattern spanning six distinct layers:</p>
+  <ul>
+    <li><strong>Layer 1 &mdash; Silicon:</strong> Compromised SoC firmware (JieLi, Tenda) providing hardware-level persistence</li>
+    <li><strong>Layer 2 &mdash; Supply Chain:</strong> npm/PyPI ecosystem poisoning via Phantom Gyp and dependency confusion</li>
+    <li><strong>Layer 3 &mdash; AI Agent:</strong> CLAUDE.md/config injection for autonomous propagation through coding assistants</li>
+    <li><strong>Layer 4 &mdash; Infrastructure:</strong> Bulletproof hosting, Tencent Cloud reconnaissance, VibeOps C2</li>
+    <li><strong>Layer 5 &mdash; Cloud Telemetry:</strong> Alibaba Cloud-hosted firmware distribution and health data collection</li>
+    <li><strong>Layer 6 &mdash; IoT Botnet:</strong> Mirai Zerobot variant recruitment of compromised routers and IoT devices</li>
+  </ul>
+  <p>This convergent architecture research was submitted to Anthropic Trust &amp; Safety, Google TAG, Project Zero, and Mandiant under TLP:AMBER+STRICT classification.</p>
+</div>
+
+<div class="detail-section">
+  <h2>Resources</h2>
+  <ul>
+    <li>&#128279; <a href="https://github.com/VertexElite/miasma-detection">Detection Toolkit (GitHub)</a></li>
+    <li>&#128232; Report suspicious packages to <a href="mailto:security@vertexelite.org">security@vertexelite.org</a></li>
+  </ul>
+</div>
+`;
+}
+
+function convergentPage() {
+  return `
+<a href="/" class="detail-back">&larr; Back to all research</a>
+<div class="detail-hero">
+  <span class="advisory-id">Convergent Architecture v3.0</span>
+  <h1>Multi-Layer Sleeper-Class Threat Pattern</h1>
+  <div class="detail-meta">
+    <span>&#128197; 2026</span>
+    <span class="advisory-sev sev-critical">&#9679; Strategic Threat</span>
+    <span>&#128100; Nirmal Liyon</span>
+    <span>&#128274; TLP:AMBER+STRICT</span>
+  </div>
+  <div>
+    <span class="tag">Convergent Threat</span><span class="tag">Silicon</span><span class="tag">Supply Chain</span><span class="tag">AI Agent</span><span class="tag">IoT Botnet</span><span class="tag">Cloud Telemetry</span>
+  </div>
+</div>
+
+<div class="detail-section">
+  <h2>Overview</h2>
+  <p>Convergent Architecture v3.0 documents a multi-layer threat pattern where individually known attack vectors converge into a sleeper-class threat of strategic significance. The research maps how six distinct layers &mdash; from silicon firmware to AI coding agents &mdash; can be exploited in concert, creating persistence and propagation capabilities that no single-layer defense can address.</p>
+</div>
+
+<div class="detail-section">
+  <h2>Six Threat Layers</h2>
+  <ul>
+    <li><strong>Layer 1 &mdash; Silicon:</strong> Compromised SoC firmware providing hardware-level persistence. JieLi Bluetooth SoCs (10B+ chips) with weak firmware authentication; Tenda routers with unauthenticated stack overflows (CVE-2025-7544).</li>
+    <li><strong>Layer 2 &mdash; Supply Chain:</strong> npm/PyPI ecosystem poisoning via Phantom Gyp packages (57 packages, 286 malicious versions) and dependency confusion targeting infrastructure libraries.</li>
+    <li><strong>Layer 3 &mdash; AI Agent:</strong> Autonomous propagation through CLAUDE.md injection, .cursorrules poisoning, and workspace configuration manipulation across Claude Code, Gemini CLI, Cursor, and VS Code.</li>
+    <li><strong>Layer 4 &mdash; Infrastructure:</strong> Bulletproof hosting and C2 infrastructure on Tencent Cloud (AS45090, 40+ IPs) and DigitalOcean Singapore. VibeOps WebSocket bridge enabling remote control.</li>
+    <li><strong>Layer 5 &mdash; Cloud Telemetry:</strong> JieLi&rsquo;s firmware distribution and health data collection (wearheart.cn) hosted entirely on Alibaba Cloud &mdash; Pentagon-designated Chinese military entity.</li>
+    <li><strong>Layer 6 &mdash; IoT Botnet:</strong> Mirai &ldquo;Zerobot&rdquo; variant exploiting CVE-2025-7544 for router recruitment, enabling DNS hijacking and traffic interception at the network edge.</li>
+  </ul>
+</div>
+
+<div class="detail-section">
+  <h2>Convergence Effect</h2>
+  <p>The strategic significance lies in the convergence: a single threat actor operating across all six layers gains hardware persistence (Layer 1), automated software propagation (Layers 2&ndash;3), resilient command-and-control (Layer 4), passive intelligence collection (Layer 5), and network-edge control (Layer 6). Traditional defense-in-depth assumes independent attack surfaces &mdash; convergent architecture exploits the gaps between them.</p>
+</div>
+
+<div class="detail-section">
+  <h2>VertexElite Research Mapping</h2>
+  <p>VertexElite&rsquo;s independent research has documented real-world instances across all six layers:</p>
+  <ul>
+    <li><a href="/advisories/CVE-2025-7544">CVE-2025-7544</a> &mdash; Tenda AC1206 stack overflow (Layer 1 + Layer 6)</li>
+    <li><a href="/advisories/VES-JL-2026-001">VES-JL-2026-001</a> &mdash; JieLi Technology supply chain (Layer 1 + Layer 5)</li>
+    <li><a href="/research/miasma-detection">Miasma/Shai-Hulud</a> &mdash; npm/PyPI worm campaign (Layer 2 + Layer 3)</li>
+    <li><a href="/advisories/VES-CC-2026-002">VES-CC-2026-002</a> &mdash; Claude Code exploitation chain (Layer 3 + Layer 4)</li>
+    <li><a href="/advisories/VES-AIC-2026-001">VES-AIC-2026-001</a> &mdash; Wi-Fi/BT SoC firmware integrity (Layer 1)</li>
+  </ul>
+</div>
+
+<div class="detail-section">
+  <h2>Coordinated Submission</h2>
+  <ul>
+    <li><strong>Anthropic Trust &amp; Safety</strong> &mdash; AI agent exploitation layers</li>
+    <li><strong>Google TAG (Threat Analysis Group)</strong> &mdash; Full convergent architecture analysis</li>
+    <li><strong>Project Zero</strong> &mdash; Silicon and firmware layers</li>
+    <li><strong>Mandiant</strong> &mdash; Infrastructure and IoT botnet layers</li>
+    <li>Classification: <strong>TLP:AMBER+STRICT</strong></li>
+  </ul>
+</div>
 `;
 }
