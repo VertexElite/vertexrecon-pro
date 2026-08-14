@@ -1,0 +1,7 @@
+name = "vertexelite-research"
+main = "index.js"
+compatibility_date = "2024-01-01"
+
+[[routes]]
+pattern = "research.vertexelite.org/*"
+zone_name = "vertexelite.org"
