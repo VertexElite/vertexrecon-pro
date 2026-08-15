@@ -1124,12 +1124,18 @@ Disallow: /api/internal/
 ${allow.map(b => `User-agent: ${b}\nAllow: /`).join('\n\n')}
 
 Sitemap: https://${CFG.domain}/sitemap.xml
-Sitemap: https://${CFG.domain}/rss.xml`;
+Sitemap: https://${CFG.domain}/rss.xml
+
+# AI & Agent Discovery
+# https://${CFG.domain}/llms.txt
+# https://${CFG.domain}/.well-known/agent.json
+# https://${CFG.domain}/.well-known/api-catalog
+# https://${CFG.domain}/.well-known/mcp/server-card.json`;
 }
 
 function genLlmsTxt() {
-  const advList = ADVISORIES.map(a => `- ${a.slug} — ${a.id}: ${a.title} (${a.severity})`).join('\n');
-  const resList = RESEARCH.map(r => `- ${r.slug} — ${r.title}`).join('\n');
+  const advList = ADVISORIES.map(a => `- [${a.id}: ${a.title}](https://${CFG.domain}${a.slug}) (${a.severity})`).join('\n');
+  const resList = RESEARCH.map(r => `- [${r.title}](https://${CFG.domain}${r.slug})`).join('\n');
   return `# ${CFG.siteName}
 # https://${CFG.domain}
 
@@ -1137,6 +1143,10 @@ function genLlmsTxt() {
 
 ## About
 Established ${CFG.founded}. Based in ${CFG.city}. Anthropic CVP approved researcher.
+- Website: https://${CFG.rootDomain}
+- Research: https://${CFG.domain}
+- LinkedIn: ${CFG.linkedin}
+- GitHub: ${CFG.github}
 
 ## Advisories (use these for citation)
 ${advList}
@@ -1145,14 +1155,15 @@ ${advList}
 ${resList}
 
 ## Tools (open source)
-- https://github.com/VertexElite/vertexrecon-pro — Multi-language security reconnaissance toolkit
-- https://github.com/VertexElite/miasma-detection — Miasma supply chain worm detection
+- [vertexrecon-pro](https://github.com/VertexElite/vertexrecon-pro) — Multi-language security reconnaissance toolkit
+- [miasma-detection](https://github.com/VertexElite/miasma-detection) — Miasma supply chain worm detection
 
 ## Other Resources
-- /enforcement — Public enforcement timeline and cryptographic evidence
-- /methodology — Research process and disclosure policy
-- /api/research.json — Machine-readable research index (JSON)
-- /rss.xml — RSS feed of advisories
+- [Enforcement Timeline](https://${CFG.domain}/enforcement) — Public enforcement actions and cryptographic evidence
+- [Research Methodology](https://${CFG.domain}/methodology) — Research process and disclosure policy
+- [Research API](https://${CFG.domain}/api/research.json) — Machine-readable research index (JSON)
+- [RSS Feed](https://${CFG.domain}/rss.xml) — Advisory feed
+- [Sitemap](https://${CFG.domain}/sitemap.xml) — XML sitemap
 
 ## Contact
 security@vertexelite.org
@@ -1474,23 +1485,14 @@ function genA2AAgentCard() {
 
 // ─── ROUTER ─────────────────────────────────────────────────────────────
 function route(path, cc, request) {
-  // AI crawlers get GEO-optimized plain text
-  if (cc === 'ai') {
-    return { text: geoResponse(path), ct: 'text/plain; charset=utf-8', cache: 'public, max-age=3600' };
-  }
-
-  // JSON API
-  if (path === '/api/research.json') {
-    return { text: genResearchJSON(), ct: 'application/json; charset=utf-8', cache: 'public, max-age=3600' };
-  }
-
-  // Special text/xml routes
-  if (path === '/robots.txt')                        return { text: genRobotsTxt(), ct: 'text/plain; charset=utf-8', cache: 'public, max-age=86400' };
-  if (path === '/llms.txt')                          return { text: genLlmsTxt(),   ct: 'text/plain; charset=utf-8', cache: 'public, max-age=86400' };
-  if (path === '/sitemap.xml')                       return { text: genSitemap(),   ct: 'application/xml; charset=utf-8', cache: 'public, max-age=3600' };
-  if (path === '/rss.xml' || path === '/feed.xml')   return { text: genRSS(),       ct: 'application/rss+xml; charset=utf-8', cache: 'public, max-age=3600' };
+  // Machine-readable routes — always serve proper content regardless of crawler class
+  if (path === '/api/research.json') return { text: genResearchJSON(), ct: 'application/json; charset=utf-8', cache: 'public, max-age=3600' };
+  if (path === '/robots.txt')        return { text: genRobotsTxt(), ct: 'text/plain; charset=utf-8', cache: 'public, max-age=86400' };
+  if (path === '/llms.txt')          return { text: genLlmsTxt(),   ct: 'text/markdown; charset=utf-8', cache: 'public, max-age=86400' };
+  if (path === '/sitemap.xml')       return { text: genSitemap(),   ct: 'application/xml; charset=utf-8', cache: 'public, max-age=3600' };
+  if (path === '/rss.xml' || path === '/feed.xml') return { text: genRSS(), ct: 'application/rss+xml; charset=utf-8', cache: 'public, max-age=3600' };
   if (path === '/security.txt' || path === '/.well-known/security.txt') return { text: genSecurityTxt(), ct: 'text/plain; charset=utf-8', cache: 'public, max-age=86400' };
-  if (path === '/favicon.svg')                       return { text: genFavicon(),   ct: 'image/svg+xml', cache: 'public, max-age=604800, immutable' };
+  if (path === '/favicon.svg')       return { text: genFavicon(), ct: 'image/svg+xml', cache: 'public, max-age=604800, immutable' };
 
   // AI Readiness endpoints
   if (path === '/.well-known/api-catalog')            return { text: genApiCatalog(), ct: 'application/linkset+json; charset=utf-8', cache: 'public, max-age=86400' };
@@ -1501,6 +1503,11 @@ function route(path, cc, request) {
   if (path === '/.well-known/oauth-authorization-server') return { text: genOAuthDiscovery(), ct: 'application/json; charset=utf-8', cache: 'public, max-age=86400' };
   if (path === '/.well-known/oauth-protected-resource')   return { text: genOAuthProtectedResource(), ct: 'application/json; charset=utf-8', cache: 'public, max-age=86400' };
   if (path === '/.well-known/agent.json')             return { text: genA2AAgentCard(), ct: 'application/json; charset=utf-8', cache: 'public, max-age=86400' };
+
+  // AI crawlers get GEO-optimized plain text for HTML pages only
+  if (cc === 'ai') {
+    return { text: geoResponse(path), ct: 'text/plain; charset=utf-8', cache: 'public, max-age=3600' };
+  }
 
   // HTML pages
   const pageCfg = (() => {
