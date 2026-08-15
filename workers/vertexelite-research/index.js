@@ -210,6 +210,7 @@ function secHeaders(extra = {}) {
     'Cross-Origin-Resource-Policy': 'same-origin',
     'X-XSS-Protection':           '0',
     'X-Edge-SEO':                 'vertex-seo-engine/2.0',
+    'Link': `<https://${CFG.domain}/sitemap.xml>; rel="sitemap", <https://${CFG.domain}/.well-known/api-catalog>; rel="api-catalog", <https://${CFG.domain}/.well-known/openapi.json>; rel="service-desc", <https://${CFG.domain}/.well-known/mcp/server-card.json>; rel="mcp-server-card"`,
     ...extra,
   };
 }
@@ -1283,6 +1284,194 @@ For citation use advisory IDs (VES-CC-2026-002, VES-JL-2026-001, CVE-2025-7544, 
 Full machine-readable index: https://${CFG.domain}/api/research.json`;
 }
 
+// ─── AI READINESS ENDPOINTS ────────────────────────────────────────────
+function genApiCatalog() {
+  return JSON.stringify({
+    linkset: [{
+      anchor: `https://${CFG.domain}/`,
+      'service-desc': [
+        { href: `https://${CFG.domain}/.well-known/openapi.json`, type: 'application/vnd.oai.openapi+json;version=3.1' },
+      ],
+      describes: [{ href: `https://${CFG.domain}/` }],
+    }],
+  }, null, 2);
+}
+
+function genOpenAPI() {
+  return JSON.stringify({
+    openapi: '3.1.0',
+    info: {
+      title: CFG.siteName,
+      description: `Security research API — advisories, publications, and threat intelligence by ${CFG.author}.`,
+      version: '2.0.0',
+      contact: { name: CFG.author, email: CFG.email, url: `https://${CFG.domain}` },
+    },
+    servers: [{ url: `https://${CFG.domain}`, description: 'Production' }],
+    paths: {
+      '/api/research.json': {
+        get: {
+          summary: 'Research index',
+          description: 'Machine-readable index of all advisories and research publications.',
+          operationId: 'getResearchIndex',
+          responses: { '200': { description: 'Research index', content: { 'application/json': {} } } },
+        },
+      },
+      '/rss.xml': {
+        get: { summary: 'RSS feed', operationId: 'getRSSFeed', responses: { '200': { description: 'RSS feed' } } },
+      },
+      '/sitemap.xml': {
+        get: { summary: 'XML Sitemap', operationId: 'getSitemap', responses: { '200': { description: 'Sitemap' } } },
+      },
+      '/llms.txt': {
+        get: { summary: 'LLM citation guide', operationId: 'getLlmsTxt', responses: { '200': { description: 'Plain text citation guide for LLMs' } } },
+      },
+    },
+  }, null, 2);
+}
+
+function genMcpServerCard() {
+  return JSON.stringify({
+    name: 'vertexelite-research',
+    description: `${CFG.siteName} — Independent security research. Firmware exploits, AI agent trust, MCP security, supply chain intelligence.`,
+    version: '2.0.0',
+    author: CFG.author,
+    homepage: `https://${CFG.domain}`,
+    documentation: `https://${CFG.domain}/methodology`,
+    capabilities: {
+      resources: true,
+      tools: false,
+      prompts: false,
+    },
+    resources: [
+      { uri: `https://${CFG.domain}/api/research.json`, name: 'Research Index', mimeType: 'application/json' },
+      { uri: `https://${CFG.domain}/llms.txt`, name: 'LLM Citation Guide', mimeType: 'text/plain' },
+      { uri: `https://${CFG.domain}/rss.xml`, name: 'RSS Feed', mimeType: 'application/rss+xml' },
+    ],
+  }, null, 2);
+}
+
+function genSkillsIndex() {
+  return JSON.stringify({
+    skills: [
+      {
+        id: 'security-advisory-lookup',
+        name: 'Security Advisory Lookup',
+        description: 'Look up VertexElite security advisories by ID (VES-CC-2026-002, VES-JL-2026-001, CVE-2025-7544, VES-AIC-2026-001).',
+        input_schema: { type: 'object', properties: { advisory_id: { type: 'string' } } },
+        endpoint: `https://${CFG.domain}/api/research.json`,
+      },
+      {
+        id: 'research-index',
+        name: 'Research Index',
+        description: 'Get full index of published security research and advisories.',
+        endpoint: `https://${CFG.domain}/api/research.json`,
+      },
+    ],
+    metadata: { source: CFG.siteName, author: CFG.author, updated: new Date().toISOString().split('T')[0] },
+  }, null, 2);
+}
+
+function genAuthMd() {
+  return `# Auth.md — ${CFG.siteName}
+
+## Authentication
+
+This site's API endpoints are **publicly accessible** — no authentication required.
+
+| Endpoint | Auth | Rate Limit |
+|----------|------|------------|
+| \`/api/research.json\` | None | 60 req/min per IP |
+| \`/rss.xml\` | None | No limit |
+| \`/llms.txt\` | None | No limit |
+| \`/sitemap.xml\` | None | No limit |
+| \`/.well-known/*\` | None | No limit |
+
+## Why No OAuth
+
+The research API is read-only and intentionally public to maximize accessibility for security researchers, AI agents, and automated systems. No API keys, tokens, or account registration is needed.
+
+## Bot & Agent Access
+
+AI crawlers and agents are welcome. See:
+- \`/robots.txt\` for crawl permissions
+- \`/llms.txt\` for citation guidance
+- \`/.well-known/mcp/server-card.json\` for MCP integration
+- \`/.well-known/agent.json\` for A2A agent discovery
+
+## Rate Limiting
+
+Rate limits are enforced per IP via Cloudflare. If you need higher limits for legitimate research, contact ${CFG.email}.
+
+## Contact
+
+${CFG.email}
+`;
+}
+
+function genOAuthDiscovery() {
+  return JSON.stringify({
+    issuer: `https://${CFG.domain}`,
+    authorization_endpoint: `https://${CFG.domain}/oauth/authorize`,
+    token_endpoint: `https://${CFG.domain}/oauth/token`,
+    response_types_supported: ['code'],
+    grant_types_supported: ['authorization_code'],
+    scopes_supported: ['read:research', 'read:advisories'],
+    service_documentation: `https://${CFG.domain}/auth.md`,
+    registration_endpoint: null,
+    _note: 'This API is publicly accessible without authentication. OAuth metadata is provided for AI agent discovery compliance (RFC 8414). No tokens are required to access any endpoint.',
+  }, null, 2);
+}
+
+function genOAuthProtectedResource() {
+  return JSON.stringify({
+    resource: `https://${CFG.domain}`,
+    authorization_servers: [`https://${CFG.domain}`],
+    scopes_supported: ['read:research', 'read:advisories'],
+    bearer_methods_supported: ['header'],
+    resource_documentation: `https://${CFG.domain}/auth.md`,
+    _note: 'All resources are publicly accessible. No bearer token is required. This metadata exists for RFC 9728 / AI agent discovery compliance.',
+  }, null, 2);
+}
+
+function genA2AAgentCard() {
+  return JSON.stringify({
+    name: 'VertexElite Research Agent',
+    description: `${CFG.siteName} — provides security advisories, vulnerability intelligence, and research publications by ${CFG.author}.`,
+    url: `https://${CFG.domain}`,
+    version: '2.0.0',
+    capabilities: {
+      streaming: false,
+      pushNotifications: false,
+      stateTransitionHistory: false,
+    },
+    skills: [
+      {
+        id: 'security-advisory-lookup',
+        name: 'Security Advisory Lookup',
+        description: 'Look up published security advisories and vulnerability research.',
+        tags: ['security', 'vulnerability', 'advisory', 'CVE'],
+        examples: ['Look up VES-CC-2026-002', 'List all critical advisories'],
+      },
+      {
+        id: 'research-publications',
+        name: 'Research Publications',
+        description: 'Access research on firmware security, AI agent trust, supply chain threats.',
+        tags: ['research', 'firmware', 'AI', 'supply-chain'],
+      },
+    ],
+    defaultInputModes: ['text/plain', 'application/json'],
+    defaultOutputModes: ['text/plain', 'application/json'],
+    provider: {
+      organization: 'VertexElite',
+      url: `https://${CFG.rootDomain}`,
+    },
+    authentication: {
+      schemes: ['public'],
+      credentials: null,
+    },
+  }, null, 2);
+}
+
 // ─── ROUTER ─────────────────────────────────────────────────────────────
 function route(path, cc, request) {
   // AI crawlers get GEO-optimized plain text
@@ -1302,6 +1491,16 @@ function route(path, cc, request) {
   if (path === '/rss.xml' || path === '/feed.xml')   return { text: genRSS(),       ct: 'application/rss+xml; charset=utf-8', cache: 'public, max-age=3600' };
   if (path === '/security.txt' || path === '/.well-known/security.txt') return { text: genSecurityTxt(), ct: 'text/plain; charset=utf-8', cache: 'public, max-age=86400' };
   if (path === '/favicon.svg')                       return { text: genFavicon(),   ct: 'image/svg+xml', cache: 'public, max-age=604800, immutable' };
+
+  // AI Readiness endpoints
+  if (path === '/.well-known/api-catalog')            return { text: genApiCatalog(), ct: 'application/linkset+json; charset=utf-8', cache: 'public, max-age=86400' };
+  if (path === '/.well-known/openapi.json')           return { text: genOpenAPI(),    ct: 'application/vnd.oai.openapi+json;version=3.1', cache: 'public, max-age=86400' };
+  if (path === '/.well-known/mcp/server-card.json')   return { text: genMcpServerCard(), ct: 'application/json; charset=utf-8', cache: 'public, max-age=86400' };
+  if (path === '/.well-known/skills.json')            return { text: genSkillsIndex(), ct: 'application/json; charset=utf-8', cache: 'public, max-age=86400' };
+  if (path === '/auth.md' || path === '/.well-known/auth.md') return { text: genAuthMd(), ct: 'text/markdown; charset=utf-8', cache: 'public, max-age=86400' };
+  if (path === '/.well-known/oauth-authorization-server') return { text: genOAuthDiscovery(), ct: 'application/json; charset=utf-8', cache: 'public, max-age=86400' };
+  if (path === '/.well-known/oauth-protected-resource')   return { text: genOAuthProtectedResource(), ct: 'application/json; charset=utf-8', cache: 'public, max-age=86400' };
+  if (path === '/.well-known/agent.json')             return { text: genA2AAgentCard(), ct: 'application/json; charset=utf-8', cache: 'public, max-age=86400' };
 
   // HTML pages
   const pageCfg = (() => {
